@@ -1,0 +1,95 @@
+# Gestión de cheques con IA: de la foto al dashboard
+
+![Node.js](https://img.shields.io/badge/Node.js_22-5FA04E?style=flat&logo=nodedotjs&logoColor=white)
+![Claude](https://img.shields.io/badge/Claude_(visión)-D97757?style=flat&logo=anthropic&logoColor=white)
+![SQLite](https://img.shields.io/badge/SQLite-003B57?style=flat&logo=sqlite&logoColor=white)
+![Tests](https://img.shields.io/badge/tests-13_passing-2F6F4E?style=flat)
+![Dependencias](https://img.shields.io/badge/dependencias_npm-0-3D6FA1?style=flat)
+
+Sacás una foto del cheque y el sistema **lo lee con Claude, valida los datos, lo guarda y lo muestra en un dashboard**, sin cargar nada a mano.
+
+![Dashboard](docs/dashboard.png)
+
+## Qué proceso automatiza
+
+La recepción y carga de cheques en tesorería. Antes: alguien tipea número, banco, cliente, CUIT, monto y fechas, y revisa los vencimientos en una planilla. Ahora:
+
+1. Se sube la foto del cheque.
+2. **Claude (visión)** extrae los datos y devuelve un porcentaje de confianza.
+3. El sistema **valida** (CUIT, fechas, plazo, duplicados) y marca inconsistencias.
+4. Se guarda en la base con su imagen y su historial de estados.
+5. El dashboard muestra los **próximos vencimientos** y los totales por estado y banco.
+
+Esta es la segunda versión del proyecto [Automatizacion-de-cheques-INGENIERIA](https://github.com/BarmanJulian/Automatizacion-de-cheques-INGENIERIA) (n8n + Gemini + Neon + Cloudinary). Se rehízo como una app autónoma que corre con una sola clave de API, porque el modelo de Gemini del original fue dado de baja.
+
+## Cómo se usa
+
+1. **Cargar:** en la pestaña *Cargar* se elige o se saca la foto del cheque y se toca *Analizar con Claude*.
+2. **Resultado:** si está todo bien, el cheque queda guardado como *Pendiente*. Si hay algo raro (CUIT inválido, cheque vencido, confianza baja) se guarda igual pero **marcado para revisar**. Si faltan datos obligatorios, **no se guarda** y va a revisión manual.
+3. **Gestión:** se busca y filtra por estado, y se cambia el estado (Pendiente, Depositado, Acreditado, Rechazado). Cada cambio queda en el historial.
+
+| Cargar y resultado | Detalle e historial |
+|---|---|
+| ![Cargar](docs/cargar-resultado.png) | ![Detalle](docs/detalle.png) |
+
+## Arquitectura
+
+```
+ Navegador (public/index.html)
+      │  foto (se achica a 1600 px) en base64
+      ▼
+ Servidor Node (src/app.js, sin dependencias)
+      │  POST /cheques/nuevo
+      ├──► src/claude.js ──► API de Claude (visión + tool use forzado → JSON con esquema fijo)
+      ├──► src/validar.js ──► reglas: campos obligatorios, CUIT, fechas, plazo, confianza
+      └──► src/db.js ──► SQLite (cheques + historial_estados, con triggers)
+                         uploads/ (imágenes)
+```
+
+- **Claude con "tool use" forzado:** la respuesta siempre es un JSON con el esquema esperado, sin parsear texto libre.
+- **Validaciones propias** (no se confía ciegamente en la IA): dígito verificador del CUIT, vencimiento posterior a la emisión, plazo máximo de 360 días de un cheque diferido, cheque ya vencido, confianza menor a 80 %, número duplicado.
+- **SQLite con triggers:** cada cambio de estado se registra solo en `historial_estados` (auditoría).
+- **Cero dependencias de npm:** usa `node:http`, `node:sqlite` y `fetch` nativos de Node.
+
+## Cómo correrlo
+
+Requisitos: **Node.js 22.9 o superior** y una clave de API de Anthropic (https://console.anthropic.com/settings/keys; la API se paga aparte de la suscripción de Claude).
+
+```bash
+git clone https://github.com/BarmanJulian/ChequesAutomaticosIA.git
+cd ChequesAutomaticosIA
+cp .env.example .env        # y pegar ahí tu ANTHROPIC_API_KEY
+npm start                   # http://localhost:3000
+```
+
+Para ver el dashboard con datos de ejemplo sin gastar API: `npm run seed`. Hay un cheque de prueba para subir en `docs/cheque-ejemplo.png`.
+
+Variables (`.env`): `ANTHROPIC_API_KEY`, `CLAUDE_MODEL` (por defecto `claude-haiku-5-5`), `PORT`, `DB_PATH`.
+
+## API
+
+| Método | Ruta | Qué hace |
+|---|---|---|
+| POST | `/cheques/nuevo` | Recibe `{ imagen_base64, media_type }`, lee, valida y guarda. 201 / 409 duplicado / 422 revisión manual / 502 falla de la IA |
+| GET | `/cheques/listar` | Todos los cheques |
+| POST | `/cheques/estado` | Cambia el estado `{ numero_cheque, estado, motivo? }` |
+| GET | `/cheques/historial?numero_cheque=` | Movimientos de un cheque |
+| GET | `/cheques/resumen?dias=7` | Totales por estado y banco, y próximos vencimientos |
+
+## Tests
+
+```bash
+npm test
+```
+
+13 pruebas automáticas del flujo completo: lectura, validaciones, duplicados, datos faltantes, historial, caída de la API y seguridad de rutas. **Las pruebas simulan la API de Claude** con un servidor local que devuelve respuestas fijas, así que corren sin clave ni costo. La lectura real de fotos depende del modelo y requiere la clave.
+
+## Limitaciones
+
+- La calidad de la lectura depende de la foto (luz, enfoque, tachaduras). Por eso existe el porcentaje de confianza y la revisión manual.
+- No tiene login ni usuarios: está pensado como demo y para uso interno detrás de una red de confianza.
+- Las alertas de vencimiento se ven en el dashboard; el envío automático por email del proyecto original no se incluyó.
+
+## Autor
+
+**Julian Barman** · JN Desarrollo de Software · [GitHub](https://github.com/BarmanJulian) · [Portafolio](https://barmanjulian.github.io/Portafolio/)
