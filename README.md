@@ -10,6 +10,12 @@ Sacás una foto del cheque y el sistema **lo lee con Claude, valida los datos, l
 
 ![Dashboard](docs/dashboard.png)
 
+## Demo online
+
+**https://barmanjulian.github.io/ChequesAutomaticosIA/**
+
+Versión web que corre **100 % en el navegador** (sin servidor): la misma interfaz, con datos de ejemplo guardados en el propio navegador. La lectura del cheque es **simulada** (cada subida muestra un caso distinto: cheque limpio, con alertas y con datos faltantes). Si se pega una clave de API de Anthropic en la pestaña *Cargar*, lee con Claude de verdad; la clave queda solo en ese navegador.
+
 ## Qué proceso automatiza
 
 La recepción y carga de cheques en tesorería. Antes: alguien tipea número, banco, cliente, CUIT, monto y fechas, y revisa los vencimientos en una planilla. Ahora:
@@ -63,6 +69,8 @@ npm start                   # http://localhost:3000
 ```
 
 Para ver el dashboard con datos de ejemplo sin gastar API: `npm run seed`. Hay un cheque de prueba para subir en `docs/cheque-ejemplo.png`.
+
+La demo web está en `docs/` y se regenera con `npm run build:demo` (reutiliza `public/index.html` y el mismo código de validación y de lectura).
 
 Variables (`.env`): `ANTHROPIC_API_KEY`, `CLAUDE_MODEL` (por defecto `claude-haiku-5-5`), `PORT`, `DB_PATH`.
 

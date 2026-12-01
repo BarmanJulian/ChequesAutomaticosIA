@@ -52,7 +52,13 @@ export async function extraerCheque({ base64, mediaType }, opciones = {}) {
   try {
     res = await fetch(`${baseUrl}/v1/messages`, {
       method: 'POST',
-      headers: { 'content-type': 'application/json', 'x-api-key': apiKey, 'anthropic-version': '2023-06-01' },
+      headers: {
+        'content-type': 'application/json',
+        'x-api-key': apiKey,
+        'anthropic-version': '2023-06-01',
+        // Solo para la demo web: permite llamar a la API directo desde el navegador
+        ...(opciones.navegador ? { 'anthropic-dangerous-direct-browser-access': 'true' } : {}),
+      },
       body: JSON.stringify({
         model,
         max_tokens: 1024,

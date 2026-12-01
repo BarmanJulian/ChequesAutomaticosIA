@@ -212,6 +212,7 @@ function renderCargar(el) {
   el.innerHTML = `
     <h3 class="section-title">Cargar cheque</h3>
     <div class="detail-card" style="max-width:560px">
+      ${window.renderDemoPanel ? window.renderDemoPanel() : ''}
       <p style="font-size:14px;color:#6b6457">Sacá una foto del cheque o subí una imagen. Claude lee los datos, el sistema los valida y se guardan solos.</p>
       <div class="upload-zone">
         <input type="file" id="archivo" accept="image/*" capture="environment" onchange="previsualizar(this)" />
@@ -408,7 +409,7 @@ function renderDetalle(el) {
 }
 
 // Init
-conectar();
+(window.__demoReady || Promise.resolve()).then(conectar);
 </script>
 </body>
 </html>
