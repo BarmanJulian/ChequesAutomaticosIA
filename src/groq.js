@@ -10,6 +10,8 @@ export async function extraerChequeGroq({ base64, mediaType }, opciones = {}) {
   const baseUrl = (opciones.baseUrl ?? process.env.GROQ_BASE_URL ?? 'https://api.groq.com/openai/v1').replace(/\/$/, '');
   if (!apiKey) throw new ErrorClaude('Falta GROQ_API_KEY en el servidor', 500);
 
+  // El plan gratuito de Groq limita los tokens de salida por minuto (1000), así que se pide poco
+  const maxTokens = Number(opciones.maxTokens ?? process.env.GROQ_MAX_TOKENS ?? 400);
   const encabezados = { 'content-type': 'application/json', authorization: `Bearer ${apiKey}` };
   const imagen = { type: 'image_url', image_url: { url: `data:${mediaType};base64,${base64}` } };
   const depurar = (etiqueta, x) => { if (process.env.DEBUG_LLM) console.log(`[groq:${etiqueta}]`, JSON.stringify(x)?.slice(0, 1500)); };
@@ -20,7 +22,7 @@ export async function extraerChequeGroq({ base64, mediaType }, opciones = {}) {
       res = await fetch(`${baseUrl}/chat/completions`, {
         method: 'POST',
         headers: encabezados,
-        body: JSON.stringify({ model, temperature: 0, max_tokens: 1024, ...cuerpoExtra, messages: [{ role: 'user', content: [{ type: 'text', text: texto }, imagen] }] }),
+        body: JSON.stringify({ model, temperature: 0, max_tokens: maxTokens, ...cuerpoExtra, messages: [{ role: 'user', content: [{ type: 'text', text: texto }, imagen] }] }),
         signal: AbortSignal.timeout(60_000),
       });
     } catch (e) {
