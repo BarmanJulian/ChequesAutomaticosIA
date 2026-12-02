@@ -68,7 +68,7 @@ cp .env.example .env        # y pegar ahí tu ANTHROPIC_API_KEY
 npm start                   # http://localhost:3000
 ```
 
-Para ver el dashboard con datos de ejemplo sin gastar API: `npm run seed`. Hay un cheque de prueba para subir en `docs/cheque-ejemplo.png`.
+Para ver el dashboard con datos de ejemplo sin gastar API: `npm run seed`. Hay cheques de prueba para subir en `docs/cheque-ejemplo.png` y `docs/cheque-ejemplo-2027.png` (este último con fecha de pago en marzo de 2027).
 
 La demo web está en `docs/` y se regenera con `npm run build:demo` (reutiliza `public/index.html` y el mismo código de validación y de lectura).
 
