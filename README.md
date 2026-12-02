@@ -3,7 +3,7 @@
 ![Node.js](https://img.shields.io/badge/Node.js_22-5FA04E?style=flat&logo=nodedotjs&logoColor=white)
 ![Claude](https://img.shields.io/badge/Claude_(visión)-D97757?style=flat&logo=anthropic&logoColor=white)
 ![SQLite](https://img.shields.io/badge/SQLite-003B57?style=flat&logo=sqlite&logoColor=white)
-![Tests](https://img.shields.io/badge/tests-13_passing-2F6F4E?style=flat)
+![Tests](https://img.shields.io/badge/tests-16_passing-2F6F4E?style=flat)
 ![Dependencias](https://img.shields.io/badge/dependencias_npm-0-3D6FA1?style=flat)
 
 Sacás una foto del cheque y el sistema **lo lee con Claude, valida los datos, lo guarda y lo muestra en un dashboard**, sin cargar nada a mano.
@@ -72,7 +72,15 @@ Para ver el dashboard con datos de ejemplo sin gastar API: `npm run seed`. Hay u
 
 La demo web está en `docs/` y se regenera con `npm run build:demo` (reutiliza `public/index.html` y el mismo código de validación y de lectura).
 
-Variables (`.env`): `ANTHROPIC_API_KEY`, `CLAUDE_MODEL` (por defecto `claude-haiku-5-5`), `PORT`, `DB_PATH`.
+Variables (`.env`): `ANTHROPIC_API_KEY`, `CLAUDE_MODEL` (por defecto `claude-haiku-5-5`), `GROQ_API_KEY`, `GROQ_MODEL`, `LLM_PROVIDER` (`claude` o `groq`), `PORT`, `DB_PATH`.
+
+### Lectura con Groq (alternativa gratuita)
+
+La lectura del cheque se puede hacer con Groq en lugar de Claude. Con una clave de https://console.groq.com/keys en `GROQ_API_KEY` alcanza (o `LLM_PROVIDER=groq` si tenés las dos claves). El modelo por defecto es `qwen/qwen3.8-27b`, con visión y tool use. Las validaciones, la base de datos y el dashboard son los mismos. Los límites del plan gratuito los define Groq y pueden cambiar.
+
+## Probar la API con Postman
+
+Importá `postman/Cheques-IA.postman_collection.json` (Postman de escritorio, con el servidor corriendo en `localhost:3000`) y ejecutala con el Runner. Incluye 7 peticiones con verificaciones: salud, cargar cheque (con la foto de ejemplo en base64), error por falta de imagen, listado, resumen, cambio de estado e historial.
 
 ## API
 
@@ -90,7 +98,7 @@ Variables (`.env`): `ANTHROPIC_API_KEY`, `CLAUDE_MODEL` (por defecto `claude-hai
 npm test
 ```
 
-13 pruebas automáticas del flujo completo: lectura, validaciones, duplicados, datos faltantes, historial, caída de la API y seguridad de rutas. **Las pruebas simulan la API de Claude** con un servidor local que devuelve respuestas fijas, así que corren sin clave ni costo. La lectura real de fotos depende del modelo y requiere la clave.
+16 pruebas automáticas del flujo completo: lectura, validaciones, duplicados, datos faltantes, historial, caída de la API y seguridad de rutas. **Las pruebas simulan la API de Claude y la de Groq** con servidores locales que devuelve respuestas fijas, así que corren sin clave ni costo. La lectura real de fotos depende del modelo y requiere la clave.
 
 ## Limitaciones
 

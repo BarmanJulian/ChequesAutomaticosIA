@@ -4,7 +4,7 @@
 const TIPOS_OK = ['image/jpeg', 'image/png', 'image/webp', 'image/gif'];
 export const MAX_BYTES_IMAGEN = 5 * 1024 * 1024; // límite de la API por imagen
 
-const HERRAMIENTA = {
+export const HERRAMIENTA = {
   name: 'registrar_cheque',
   description: 'Registra los datos leídos de la imagen de un cheque argentino.',
   input_schema: {
@@ -24,7 +24,7 @@ const HERRAMIENTA = {
   },
 };
 
-const PROMPT = `Leé el cheque de la imagen y registrá sus datos con la herramienta registrar_cheque.
+export const PROMPT = `Leé el cheque de la imagen y registrá sus datos con la herramienta registrar_cheque.
 Reglas:
 - No inventes datos: si un campo no se ve o es dudoso, devolvelo en null y explicalo en "observaciones".
 - Si el monto en números no coincide con el monto en letras, usá el de números y avisalo en "observaciones".
