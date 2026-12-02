@@ -45,3 +45,25 @@ test('proveedor: LLM_PROVIDER manda; si no, el que tenga clave', () => {
   assert.equal(proveedorActivo({ ANTHROPIC_API_KEY: 'x', GROQ_API_KEY: 'y' }), 'claude');
   assert.equal(proveedorActivo({}), 'claude');
 });
+
+test('Groq: si la tool call viene vacía, reintenta en modo JSON', async () => {
+  const respuestas = [
+    { model: 'm', choices: [{ message: { tool_calls: [{ function: { name: 'registrar_cheque', arguments: '{}' } }] } }] },
+    { model: 'm', choices: [{ message: { content: '```json\n{"numero_cheque":"00123456","banco_emisor":"Santander","monto":12.61,"confianza":0.8}\n```' } }] },
+  ];
+  const pedidos = [];
+  const srv = createServer(async (req, res) => {
+    const partes = []; for await (const p of req) partes.push(p);
+    pedidos.push(JSON.parse(Buffer.concat(partes).toString()));
+    res.writeHead(200, { 'content-type': 'application/json' });
+    res.end(JSON.stringify(respuestas[pedidos.length - 1]));
+  });
+  await new Promise((r) => srv.listen(0, r));
+  try {
+    const r = await extraerChequeGroq({ base64: PNG, mediaType: 'image/png' }, { apiKey: 'k', baseUrl: `http://127.0.0.1:${srv.address().port}` });
+    assert.equal(r.datos.numero_cheque, '00123456');
+    assert.equal(pedidos.length, 2);
+    assert.equal(pedidos[1].response_format.type, 'json_object');
+    assert.ok(!JSON.stringify(pedidos[0].tools[0].function.parameters).includes('"null"'));
+  } finally { srv.close(); }
+});

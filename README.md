@@ -3,7 +3,7 @@
 ![Node.js](https://img.shields.io/badge/Node.js_22-5FA04E?style=flat&logo=nodedotjs&logoColor=white)
 ![Claude](https://img.shields.io/badge/Claude_(visión)-D97757?style=flat&logo=anthropic&logoColor=white)
 ![SQLite](https://img.shields.io/badge/SQLite-003B57?style=flat&logo=sqlite&logoColor=white)
-![Tests](https://img.shields.io/badge/tests-16_passing-2F6F4E?style=flat)
+![Tests](https://img.shields.io/badge/tests-17_passing-2F6F4E?style=flat)
 ![Dependencias](https://img.shields.io/badge/dependencias_npm-0-3D6FA1?style=flat)
 
 Sacás una foto del cheque y el sistema **lo lee con Claude, valida los datos, lo guarda y lo muestra en un dashboard**, sin cargar nada a mano.
@@ -98,7 +98,7 @@ Importá `postman/Cheques-IA.postman_collection.json` (Postman de escritorio, co
 npm test
 ```
 
-16 pruebas automáticas del flujo completo: lectura, validaciones, duplicados, datos faltantes, historial, caída de la API y seguridad de rutas. **Las pruebas simulan la API de Claude y la de Groq** con servidores locales que devuelve respuestas fijas, así que corren sin clave ni costo. La lectura real de fotos depende del modelo y requiere la clave.
+17 pruebas automáticas del flujo completo: lectura, validaciones, duplicados, datos faltantes, historial, caída de la API y seguridad de rutas. **Las pruebas simulan la API de Claude y la de Groq** con servidores locales que devuelve respuestas fijas, así que corren sin clave ni costo. La lectura real de fotos depende del modelo y requiere la clave.
 
 ## Limitaciones
 
